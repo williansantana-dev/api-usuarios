@@ -55,6 +55,67 @@ app.get('/usuarios/:id', async (req, res) => {
 
 })
 
+app.put('/usuarios/:id', async (req,res) => {
+    try {
+
+        const { id } = req.params
+        const {nome, idade, email } = req.body
+
+        const resultado = await pool.query(
+              'UPDATE usuarios SET nome = $1, idade = $2, email = $3 WHERE id = $4 RETURNING *',
+       [nome, idade, email, id]
+       
+)
+
+if (resultado.rows.length === 0) {
+    return res.status(404).json({
+        erro: 'Usuário não encontrado'
+     })
+
+    } 
+    
+    res.status(200).json(resultado.rows[0])
+
+} catch (error) {
+
+    console.error(error)
+    res.status(500).json({
+        erro: 'Erro ao atualizar usuário'
+    })
+}
+
+})
+
+app.delete('/usuarios/:id', async (req, res) => {
+    try {
+        const { id } = req.params
+
+        const resultado = await pool.query(
+            'DELETE FROM usuarios WHERE id = $1 RETURNING *',
+            [id]
+        )
+
+        if (resultado.rows.length === 0) {
+            return res.status(404).json({
+                erro: 'Usuário não encontrado'
+            })
+        }
+
+        res.json({
+            mensagem: 'Usuário excluído com sucesso',
+            usuario: resultado.rows[0]
+        })
+
+    } catch (erro) {
+        console.error(erro)
+        res.status(500).json({
+            erro: 'Erro ao excluir usuário'
+        })
+    }
+})
+
+
+
 app.listen(3000, () => {
     console.log('API rodando na porta 3000')
 })
@@ -75,5 +136,6 @@ pool.query('SELECT NOW()')
 - Lista todos os usuarios
 - Editar um usuarios
 - Deletar um usuarios 
-
+-node --watch server.js
+-cd "C:\Users\Willian\OneDrive\Desktop\API"
 */
